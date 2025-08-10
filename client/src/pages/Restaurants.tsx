@@ -102,15 +102,15 @@ export default function Restaurants() {
             
             <div className="flex gap-2">
               <Select
-                value={filters.category?.toString() || ""}
-                onValueChange={(value) => handleFilterChange('category', value ? parseInt(value) : undefined)}
+                value={filters.category?.toString() || "all"}
+                onValueChange={(value) => handleFilterChange('category', value === "all" ? undefined : parseInt(value))}
               >
                 <SelectTrigger className="w-48">
                   <Filter className="h-4 w-4 mr-2" />
                   <SelectValue placeholder="All Categories" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Categories</SelectItem>
+                  <SelectItem value="all">All Categories</SelectItem>
                   {categories?.map((category) => (
                     <SelectItem key={category.id} value={category.id.toString()}>
                       {category.name}

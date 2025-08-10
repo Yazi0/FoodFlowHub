@@ -1,13 +1,10 @@
 import { 
-  categories, 
-  restaurants, 
-  menuItems,
   type Category, 
   type Restaurant, 
   type MenuItem,
-  type InsertCategory,
-  type InsertRestaurant,
-  type InsertMenuItem
+  type User,
+  type UpsertUser,
+  type CreateUser
 } from "@shared/schema";
 
 export interface IStorage {
@@ -25,23 +22,33 @@ export interface IStorage {
   // Menu Items
   getMenuItemsByRestaurant(restaurantId: number): Promise<MenuItem[]>;
   getMenuItemById(id: number): Promise<MenuItem | undefined>;
+  
+  // User operations
+  getUser(id: string): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: CreateUser): Promise<User>;
+  upsertUser(user: UpsertUser): Promise<User>;
 }
 
 export class MemStorage implements IStorage {
   private categories: Map<number, Category>;
   private restaurants: Map<number, Restaurant>;
   private menuItems: Map<number, MenuItem>;
+  private users: Map<string, User>;
   private categoryId: number;
   private restaurantId: number;
   private menuItemId: number;
+  private userId: number;
 
   constructor() {
     this.categories = new Map();
     this.restaurants = new Map();
     this.menuItems = new Map();
+    this.users = new Map();
     this.categoryId = 1;
     this.restaurantId = 1;
     this.menuItemId = 1;
+    this.userId = 1;
     
     this.seedData();
   }
@@ -199,6 +206,50 @@ export class MemStorage implements IStorage {
 
   async getMenuItemById(id: number): Promise<MenuItem | undefined> {
     return this.menuItems.get(id);
+  }
+
+  // User operations
+  async getUser(id: string): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.username === username);
+  }
+
+  async createUser(userData: CreateUser): Promise<User> {
+    const userId = this.userId++;
+    const user: User = {
+      id: userId.toString(),
+      ...userData,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.users.set(user.id, user);
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const existingUser = this.users.get(userData.id);
+    if (existingUser) {
+      const updatedUser: User = {
+        ...existingUser,
+        ...userData,
+        updatedAt: new Date(),
+      };
+      this.users.set(userData.id, updatedUser);
+      return updatedUser;
+    } else {
+      const newUser: User = {
+        ...userData,
+        username: userData.email || `user_${userData.id}`,
+        password: '', // Empty password for OAuth users
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      this.users.set(userData.id, newUser);
+      return newUser;
+    }
   }
 }
 

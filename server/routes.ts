@@ -1,8 +1,13 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Note: Auth routes are now handled in setupAuth in replitAuth.ts
   // Categories endpoints
   app.get("/api/categories", async (req, res) => {
     try {
